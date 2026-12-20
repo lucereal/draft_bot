@@ -1,0 +1,64 @@
+project: oled_controller
+revision: v1_ring_stack
+fastener_tier: M3
+
+footprint:
+  kind: rect
+  w: 120
+  h: 60
+
+defaults:
+  seam: [rabbet_lip, shadow_gap]
+
+parts:
+  faceplate:
+    atom: plate
+    thickness: 3.0
+    profile: K1C_Cosmetic
+    material: PLA
+    print_face: top              # auto-flips cosmetic V-groove hex face to Z=0
+    surface:
+      kind: v_groove_hex
+      pitch: 7.0
+      gap: 1.0
+      border_margin: 2.0
+    features:
+      - { kind: oled_24_inch, at: [-19, 0] }
+      - { kind: encoder_ec11, at: [34, 12] }
+      - { kind: button_12mm,  at: [22, -11] }
+      - { kind: button_12mm,  at: [46, -11] }
+
+  base:
+    atom: plate
+    thickness: 2.8
+    profile: K1C_Structural
+    material: PLA
+    features:
+      - { kind: bumpon_pocket, d: 10.4, at: corners_inset }
+
+  battery_ring:
+    atom: ring
+    height: 15.0
+    profile: K1C_Structural
+    material: PETG
+
+  io_ring:
+    atom: ring
+    height: 12.0
+    profile: K1C_Structural
+    material: PETG
+    wall_features:
+      - { kind: usbc_panel, wall: N, offset: 0, flat_landing: auto }
+      - { kind: chevron_vent, wall: E, w: 28, h: 8 }
+
+assembly:
+  stack:
+    - base
+    - battery_ring
+    - io_ring
+    - faceplate
+  clamp:
+    kind: boss_column
+    preset: M3_std               # M3X5 -> M3x25 fits cleanly inside [24.55, 27.80]
+    from: bottom
+    to: top

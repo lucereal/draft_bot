@@ -1,0 +1,20 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Generated CAD / slicer build outputs (regenerate with cad.py / parts/*.py)
+out/
+projects/**/out/
+*.gcode
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.stackdump
+.vscode/

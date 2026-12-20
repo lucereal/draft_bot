@@ -1,0 +1,146 @@
+# cadski Layer 0 — Creality K1C Machine, Profile, Material & Fit Contract
+# Sources:
+#   - Creality Print bundle: media_1797746115391_9c4413d4
+#     (printer/Creality K1C 0.4 nozzle.json, process/fan_wacky.json)
+#   - Architecture spec: modular_3d_printing_theory.md (v5)
+# Values marked status: provisional must be confirmed by printing the
+# v0.1 calibration strip (parts/calibration_strip.py).
+
+schema_version: 1
+
+machine:
+  id: creality_k1c_04
+  model: Creality K1C
+  gcode_flavor: klipper
+  technology: FFF
+  nozzle_diameter_mm: 0.40
+  nozzle_type: brass
+  extruder_type: direct_drive
+  printable_area_mm: [220.0, 220.0]
+  printable_height_mm: 250.0
+  # Exact rear exclude strip from color_bed_exclude_area: 0x215,220x215,220x220,0x220
+  bed_exclude_zones_mm:
+    - name: rear_exclude_strip
+      x_min: 0.0
+      x_max: 220.0
+      y_min: 215.0
+      y_max: 220.0
+  safe_envelope_mm: [200.0, 200.0, 240.0]
+  no_brim_max_xy_mm: [210.0, 205.0]
+  z_quantum_mm: 1.0            # 5 x 0.20 mm layers
+  min_layer_height_mm: 0.08
+  max_layer_height_mm: 0.30
+  retraction_length_mm: 0.8
+  retraction_speed_mm_s: 40.0
+  z_hop_mm: 0.4
+  auxiliary_fan: true
+  air_filtration: true
+
+profiles:
+  K1C_Structural:
+    source: process/fan_wacky.json
+    default_for_atoms: [ring, channel, wedge, frame]
+    layer_height_mm: 0.20
+    default_line_width_mm: 0.48
+    outer_wall_line_width_mm: 0.50
+    inner_wall_line_width_mm: 0.60
+    internal_solid_infill_line_width_mm: 0.55
+    internal_solid_infill_pattern: zig-zag
+    sparse_infill_line_width_mm: 0.55
+    sparse_infill_pattern: gyroid
+    sparse_infill_density_pct: 20
+    wall_loops: 3
+    top_shell_layers: 4
+    bottom_shell_layers: 4
+    bottom_shell_thickness_mm: 0.80
+    outer_wall_speed_mm_s: 150
+    inner_wall_speed_mm_s: 350
+    travel_speed_mm_s: 600
+    support_threshold_angle_deg: 50
+    brim_type: outer_only
+    brim_object_gap_mm: 0.20
+    walls_mm:
+      light_rib: 1.00            # 2 x 0.50
+      gusset_bulkhead_sled: 1.60 # 2 x 0.50 + 1 x 0.60
+      compact_handheld: 2.20     # 2 x 0.50 + 2 x 0.60
+      standard_shell: 2.80       # 2 x 0.50 + 3 x 0.60
+      heavy_structural: 3.40     # 2 x (0.50 + 2 x 0.60) -- 3+3 walls, zero zig-zag infill
+
+  K1C_Cosmetic:
+    source: modular_3d_printing_theory.md#part-ii-1
+    default_for_atoms: [plate]
+    layer_height_mm: 0.20
+    outer_wall_line_width_mm: 0.42
+    inner_wall_line_width_mm: 0.45
+    internal_solid_infill_line_width_mm: 0.42
+    wall_loops: 3
+    top_shell_layers: 5
+    bottom_shell_layers: 4
+    support_threshold_angle_deg: 45
+    walls_mm:
+      light_rib: 0.84            # 2 x 0.42
+      gusset_bulkhead_sled: 1.29 # 2 x 0.42 + 1 x 0.45
+      compact_handheld: 1.74     # 2 x 0.42 + 2 x 0.45
+      standard_shell: 2.64       # 2 x (0.42 + 2 x 0.45) -- 6 walls, zero zig-zag infill
+      heavy_structural: 2.64     # 2 x (0.42 + 2 x 0.45) -- add 4th perimeter/side (3.54) if needed
+
+materials:
+  PLA:
+    role: stiff faceplates, crisp overhangs, V-groove textures, rigid desk shells
+    max_overhang_angle_deg: 50.0
+    cosmetic_overhang_limit_deg: 45.0
+    min_wall_behind_blind_hole_mm: 1.20  # 6 x 0.20 mm layers
+    snap_fit_allowed: false              # creeps under sustained deflection
+    max_service_temp_c: 50
+
+  PETG:
+    role: ductile internal sleds, warm bulkheads, flat-printed snap U-clips, PETG-in-PLA slide tracks
+    max_overhang_angle_deg: 45.0
+    cosmetic_overhang_limit_deg: 42.0
+    min_wall_behind_blind_hole_mm: 1.20
+    snap_fit_allowed: true
+    max_service_temp_c: 70
+
+# Printed-to-printed hole-basis tolerance law:
+#   female = exact nominal
+#   male   = nominal - 2 * c_fit   (c_fit is per side)
+tolerances:
+  convention: hole_basis_one_sided
+  fits_per_side_mm:
+    press:
+      value: 0.03
+      status: provisional
+      notes: permanent or light-mallet join
+    snug:
+      value: 0.10
+      status: provisional
+      notes: rabbet lips, self-centering registration
+    slip:
+      value: 0.18
+      status: provisional
+      notes: slide tracks, dovetail rails, debug sleds
+    free:
+      value: 0.32
+      status: provisional
+      notes: loose drop-in parts, horizontal-bore compensation
+  # Known prior empirical fits from sibling cad/ prints (Creality K1 / PLA, 2026-11):
+  prior_empirical_notes:
+    - "6807 bearing seat (vertical, opening down): 47.2 mm on 47.0 OD (+0.10/side press) -- confirmed"
+    - "6807 bearing post (vertical, standing): 34.9 mm on 35.0 ID (-0.05/side slip) -- confirmed"
+    - "Pivot puck journal in horizontal 28.0 bore: 27.6 mm (-0.20/side slip/free) -- confirmed"
+
+dfm_rules:
+  elephants_foot_chamfer_mm: 0.40        # 45 deg chamfer on Z=0 mating edges
+  teardrop_min_horizontal_d_mm: 4.0      # 45 deg teardrop crown above horizontal bores > 4 mm
+  shadow_gap_bevel_mm: 0.60              # 45 deg outer bevel on both mating edges
+  v_groove_angle_deg: 45.0               # included 90 deg / 45 deg walls from Z=0
+  v_groove_max_depth_mm: 0.60            # zero bridging on cosmetic Z=0 face
+  min_wall_thickness_mm: 1.00            # structural floor (2 x 0.50); cosmetic blind floor = 1.20
+  min_blind_hole_floor_mm: 1.20          # 6 x 0.20 mm layers behind blind sumps
+  bridge_max_nz: -0.95                   # flag downward normals steeper than this at Z > 0
+  cosmetic_bridge_forbidden_layers: [2, 5]
+  tall_standoff_gusset_ratio: 1.5        # auto 45 deg triangular gussets when H > 1.5 * OD
+  gasket_groove:
+    filament_d_mm: 1.75                  # raw TPU filament press-in O-ring
+    width_mm: 1.60
+    depth_mm: 1.30

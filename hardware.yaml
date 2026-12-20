@@ -1,0 +1,212 @@
+# cadski Layer 0 — Fastener, Heat-Set Insert & Standard Hardware Registry
+# Insert dimensions transcribed from the user's 320-piece brass kit chart:
+#   ../cad/creative/components_options/heat_insert_sizes.png
+# Prior empirical bore results from ../cad/PRINT_SHEET.md & ../cad/parts/common.py.
+# Measure one short and one long insert per thread with calipers to flip
+# caliper_verified: true.
+
+schema_version: 1
+
+# Raw catalog for the 320-piece assortment kit
+inserts:
+  M2X2:
+    thread: M2
+    od_mm: 3.0
+    pilot_d_mm: 2.7
+    length_mm: 2.0
+    qty_in_kit: 60
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M2.5X2.5:
+    thread: M2.5
+    od_mm: 3.5
+    pilot_d_mm: 3.1
+    length_mm: 2.5
+    qty_in_kit: 60
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M3X3:
+    thread: M3
+    od_mm: 4.2
+    pilot_d_mm: 3.8
+    length_mm: 3.0
+    qty_in_kit: 50
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M3X5:
+    thread: M3
+    od_mm: 4.2
+    pilot_d_mm: 3.8
+    length_mm: 5.0
+    qty_in_kit: 50
+    source: 320pc_kit_chart
+    caliper_verified: false
+    tested_straight_hole_mm: 4.0     # verified vertical on button posts (2026-11-23)
+
+  M3X7:
+    thread: M3
+    od_mm: 4.2
+    pilot_d_mm: 3.8
+    length_mm: 7.0
+    qty_in_kit: 40
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M4X6:
+    thread: M4
+    od_mm: 5.5
+    pilot_d_mm: 5.0
+    length_mm: 6.0
+    qty_in_kit: 20
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M4X8:
+    thread: M4
+    od_mm: 5.5
+    pilot_d_mm: 5.0
+    length_mm: 8.0
+    qty_in_kit: 20
+    source: 320pc_kit_chart
+    caliper_verified: false
+    tested_straight_hole_mm: 5.2     # verified horizontal on pivot ears (2026-11-12)
+
+  M5X8:
+    thread: M5
+    od_mm: 7.0
+    pilot_d_mm: 6.1
+    length_mm: 8.0
+    qty_in_kit: 10
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+  M5X10:
+    thread: M5
+    od_mm: 7.0
+    pilot_d_mm: 6.1
+    length_mm: 10.0
+    qty_in_kit: 10
+    source: 320pc_kit_chart
+    caliper_verified: false
+
+# 4-zone heat-set bore specification (offsets relative to insert od_mm).
+# For short inserts (L < 4.5 mm), presets override melt_trap/pilot depths so
+# at least ~2.0 mm of knurled grip remains.
+heat_set_bore_defaults:
+  melt_trap_depth_mm: 0.60
+  melt_trap_d_offset_mm: 0.50        # OD + 0.50 mm
+  pilot_depth_mm: 1.20
+  pilot_d_offset_mm: 0.10            # OD + 0.10 mm (self-centering entry)
+  melt_zone_d_offset_mm: -0.35       # tapered interference melt zone (OD - 0.35 mm)
+  melt_zone_top_offset_mm: -0.20     # slightly wider top entry for tapered bore
+  sump_depth_default_mm: 2.50        # 2.0-4.0 mm overflow & screw-length sump
+  sump_depth_min_mm: 2.00
+  sump_depth_max_mm: 4.00
+
+# Semantic presets referenced by spec.yaml boss_column & feature atoms
+presets:
+  M3_short:
+    insert: M3X3
+    thread: M3
+    role: blind cosmetic faceplates (minimum stack height)
+    melt_trap_depth_mm: 0.40         # shortened so M3X3 keeps >= 2.0 mm knurl grip
+    pilot_depth_mm: 0.60
+    sump_depth_mm: 2.00
+    status: provisional
+
+  M3_std:
+    insert: M3X5
+    thread: M3
+    role: standard tubs, sleds, brackets, PCB standoffs
+    melt_trap_depth_mm: 0.60
+    pilot_depth_mm: 1.20
+    sump_depth_mm: 2.50
+    status: provisional
+
+  M3_deep:
+    insert: M3X7
+    thread: M3
+    role: high-pullout M3 bosses & Ring-Stack tie points
+    melt_trap_depth_mm: 0.60
+    pilot_depth_mm: 1.20
+    sump_depth_mm: 3.00
+    status: provisional
+
+  M4_short:
+    insert: M4X6
+    thread: M4
+    role: medium structural joints with tight depth budget
+    melt_trap_depth_mm: 0.60
+    pilot_depth_mm: 1.20
+    sump_depth_mm: 2.50
+    status: provisional
+
+  M4_std:
+    insert: M4X8
+    thread: M4
+    role: heavy structural mounts, pivots, Ring-Stack tie-rods
+    melt_trap_depth_mm: 0.60
+    pilot_depth_mm: 1.20
+    sump_depth_mm: 3.00
+    status: provisional
+
+  M4_deep:
+    insert: M4X8                     # longest M4 in the 320-pc kit (no M4X10 stocked)
+    thread: M4
+    role: alias to M4X8 until M4X10 inserts are stocked
+    melt_trap_depth_mm: 0.60
+    pilot_depth_mm: 1.20
+    sump_depth_mm: 4.00
+    status: provisional
+
+# Thread-tier fastener & boss envelopes
+# Universal counterbore fits BOTH BHCS (wider head) and SHCS (taller head) flush.
+fasteners:
+  M3:
+    nominal_d_mm: 3.0
+    clearance_d_mm: 3.4              # standard through-hole
+    loose_clearance_d_mm: 3.5        # middle Ring-Stack pass-throughs (no binding)
+    sump_d_mm: 3.4
+    cbore_d_mm: 6.2                  # BHCS head 5.7 + 0.5 clearance
+    cbore_depth_mm: 3.3              # SHCS head 3.0 + 0.3 recess
+    min_boss_od_mm: 8.4
+    recommended_boss_od_mm: 9.0
+    footprint_corner_radius_mm: 6.0  # R6 concentric corner rule
+    supportless_cbore_bridge_mm: 0.20  # 1-layer sacrificial bridge (or 2 crossed 0.20 layers)
+    driver_access_d_mm: 6.5          # 2.5 mm hex key + socket clearance
+    soldering_tip_clearance_d_mm: 9.0
+    standard_screw_lengths_mm: [6, 8, 10, 12, 16, 20, 25, 30]
+    screw_lengths_verified: false
+
+  M4:
+    nominal_d_mm: 4.0
+    clearance_d_mm: 4.5
+    loose_clearance_d_mm: 4.6
+    sump_d_mm: 4.5
+    cbore_d_mm: 8.2                  # BHCS head 7.6 + 0.6 clearance
+    cbore_depth_mm: 4.3              # SHCS head 4.0 + 0.3 recess
+    min_boss_od_mm: 10.4
+    recommended_boss_od_mm: 11.4
+    footprint_corner_radius_mm: 8.0  # R8 concentric corner rule
+    supportless_cbore_bridge_mm: 0.20
+    driver_access_d_mm: 8.5          # 3.0 mm hex key + socket clearance
+    soldering_tip_clearance_d_mm: 11.0
+    standard_screw_lengths_mm: [8, 10, 12, 16, 20, 25, 30, 35, 40]
+    screw_lengths_verified: false
+
+# Common non-threaded mechanical items used by feature atoms
+cots_hardware:
+  rubber_bumpon_default:
+    od_mm: 10.0
+    pocket_d_mm: 10.4
+    pocket_depth_mm: 1.0
+  tpu_gasket_filament:
+    d_mm: 1.75
+  magnet_6x3:
+    od_mm: 6.0
+    height_mm: 3.0
+    pocket_d_mm: 6.8                 # verified in sibling cad/ creative branch
+    pocket_depth_mm: 3.2
