@@ -1,7 +1,7 @@
 """v0.1 Creality K1C 15-minute calibration strip generator.
 
 Reads all tolerances, wall/chamfer constants, and 4-zone heat-set bore dimensions
-directly from ../printer.yaml and ../hardware.yaml (no magic numbers).
+directly from cadski's printer.yaml and hardware.yaml (no magic numbers).
 
 Tests in one zero-support print on Z = 0:
   1. Hole-basis 4-fit check: one exact 10.0 x 10.0 mm (R0.8) socket + 4 labeled
@@ -22,7 +22,6 @@ import math
 from pathlib import Path
 
 import trimesh
-import yaml
 from build123d import (
     Align,
     Axis,
@@ -49,6 +48,8 @@ from build123d import (
     make_face,
     revolve,
 )
+
+from cadski import contracts  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "out"
@@ -89,11 +90,8 @@ LABEL_SIZE = 4.2
 
 # ---- Config loaders ---------------------------------------------------------
 def load_contracts() -> tuple[dict, dict]:
-    with (ROOT / "printer.yaml").open("r", encoding="utf-8") as f:
-        printer = yaml.safe_load(f)
-    with (ROOT / "hardware.yaml").open("r", encoding="utf-8") as f:
-        hardware = yaml.safe_load(f)
-    return printer, hardware
+    c = contracts.load_contracts()
+    return c.printer, c.hardware
 
 
 # ---- Geometry helpers -------------------------------------------------------

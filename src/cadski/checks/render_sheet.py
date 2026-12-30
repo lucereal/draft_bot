@@ -11,14 +11,13 @@ Produces a single high-DPI PNG contact sheet with:
 Uses pure matplotlib (Agg) + fast 2D painter-sorted PolyCollection (10x faster and
 crisper than Axes3D).
 
-Usage (from cadski/):
-    .venv/Scripts/python.exe checks/render_sheet.py out/oled_ring_stack/faceplate_K1C_Cosmetic_PLA.step
+Usage:
+    python -m cadski.checks.render_sheet out/oled_ring_stack/faceplate_K1C_Cosmetic_PLA.step
 """
 from __future__ import annotations
 
 import argparse
 import math
-import sys
 import tempfile
 from pathlib import Path
 
@@ -29,12 +28,8 @@ from matplotlib.collections import LineCollection, PolyCollection
 import numpy as np
 import trimesh
 
-ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from checks.dfm_lint import DFMLintResult, lint_mesh  # noqa: E402
-from lib.contracts import load_contracts  # noqa: E402
+from ..contracts import load_contracts
+from .dfm_lint import DFMLintResult, lint_mesh
 
 BG = "#0f1419"
 PANEL_BG = "#161d24"

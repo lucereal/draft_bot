@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadski"
+version = "1.1.0"
+description = "Declarative CAD and 3D-printing compiler and checks for the Creality K1C"
+requires-python = ">=3.13"
+# Direct dependencies only. requirements.txt pins the full tested set.
+dependencies = [
+    "build123d==0.13.0",
+    "trimesh==5.2.0",
+    "ezdxf>=1.4",
+    "manifold3d==3.5.4",
+    "matplotlib>=3.11",
+    "numpy>=2.5",
+    "pyyaml>=6.0",
+    "rtree>=1.4",
+]
+
+[project.scripts]
+cadski = "cadski.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cadski = ["data/*.yaml"]

@@ -13,16 +13,14 @@ Usage (from cadski/):
 """
 from __future__ import annotations
 
-import sys
 import tempfile
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
 
-from lib.compiler import compile_spec  # noqa: E402
+from cadski.compiler import compile_spec
 
 
 def main() -> int:

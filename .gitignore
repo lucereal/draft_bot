@@ -18,3 +18,8 @@ projects/**/out/
 Thumbs.db
 *.stackdump
 .vscode/
+
+# Packaging / Claude worktrees
+*.egg-info/
+build/
+.claude/worktrees/

@@ -1,7 +1,7 @@
 # AI_CAD_RULES.md — Persistent Design & DFM Rules for `cadski`
 
 Read this file before designing or editing any part in `cadski/`.
-Single sources of truth live in [`printer.yaml`](printer.yaml) and [`hardware.yaml`](hardware.yaml). Do **not** hardcode clearances, wall widths, or insert bores inside part scripts.
+Single sources of truth live in [`printer.yaml`](src/cadski/data/printer.yaml) and [`hardware.yaml`](src/cadski/data/hardware.yaml). Do **not** hardcode clearances, wall widths, or insert bores inside part scripts.
 
 ---
 

@@ -1,24 +1,20 @@
-"""cadski CLI entry point (v1.0).
+"""cadski command line.
 
-Usage (from cadski/):
-    .venv/Scripts/python.exe cad.py compile projects/oled_controller/spec.yaml
-    .venv/Scripts/python.exe cad.py compile projects/oled_controller/spec.yaml --render
-    .venv/Scripts/python.exe cad.py compile projects/oled_controller/spec.yaml --coupon encoder_ec11 --render
-    .venv/Scripts/python.exe cad.py lint out/oled_ring_stack/faceplate_K1C_Cosmetic_PLA.step --profile K1C_Cosmetic --render
+Usage:
+    cadski compile projects/oled_controller/spec.yaml
+    cadski compile projects/oled_controller/spec.yaml --render
+    cadski compile projects/oled_controller/spec.yaml --coupon encoder_ec11 --render
+    cadski lint out/oled_ring_stack/faceplate_K1C_Cosmetic_PLA.step --profile K1C_Cosmetic --render
 """
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
-
-from checks.dfm_lint import detect_slicer_cli, lint_step_or_mesh, parse_gcode_report  # noqa: E402
-from checks.render_sheet import _load_mesh_any, render_contact_sheet  # noqa: E402
-from lib.compiler import compile_spec  # noqa: E402
-from lib.coupon import generate_coupon  # noqa: E402
+from .checks.dfm_lint import detect_slicer_cli, lint_step_or_mesh, parse_gcode_report
+from .checks.render_sheet import _load_mesh_any, render_contact_sheet
+from .compiler import compile_spec
+from .coupon import generate_coupon
 
 
 def _print_lint(lr) -> None:
@@ -125,7 +121,7 @@ def cmd_gcode(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="cad", description="cadski declarative CAD compiler & QA gate")
+    parser = argparse.ArgumentParser(prog="cadski", description="cadski declarative CAD compiler & QA gate")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_comp = sub.add_parser("compile", help="Compile a declarative spec.yaml (or --coupon <feature>)")
