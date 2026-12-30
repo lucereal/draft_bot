@@ -1,4 +1,4 @@
-"""cadski.lib — Declarative modular 3D-printing geometry kernel (v0.2).
+"""cadski — Declarative modular 3D-printing geometry kernel (v0.2).
 
 Modules:
   contracts : Layer 0 YAML loaders (printer.yaml, hardware.yaml) & bore helpers
@@ -7,6 +7,8 @@ Modules:
   seams     : 7 edge/seam modifiers + curved-wall FlatLanding helper
   features  : 3-solid + surface-mask feature atoms & pluggable surface fields
   compiler  : declarative spec.yaml -> validated .3mf/.step + BOM + report.json
+  checks    : DFM linter, G-code parser, inspection sheet renderer
+  cli       : the `cadski` command
 """
 from .atoms import AtomPart, make_channel, make_frame, make_plate, make_ring, make_wedge
 from .compiler import CompileResult, compile_spec

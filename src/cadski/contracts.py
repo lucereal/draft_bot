@@ -1,6 +1,6 @@
 """Layer 0 machine & hardware contract loader for cadski.
 
-Single source of truth reading ../printer.yaml and ../hardware.yaml.
+Single source of truth reading data/printer.yaml and data/hardware.yaml.
 Provides shared 4-zone heat-set bore and universal counterbore geometry builders.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 from build123d import Align, Axis, BuildPart, BuildSketch, Cylinder, Plane, Polygon, Pos, revolve
 
-ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 @dataclass(frozen=True)
@@ -200,4 +200,4 @@ def _load_cached(root_str: str) -> Contracts:
 
 
 def load_contracts(root: Path | None = None) -> Contracts:
-    return _load_cached(str((root or ROOT).resolve()))
+    return _load_cached(str((root or DATA_DIR).resolve()))

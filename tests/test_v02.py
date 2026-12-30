@@ -16,7 +16,6 @@ Usage (from cadski/):
 """
 from __future__ import annotations
 
-import sys
 import tempfile
 from pathlib import Path
 
@@ -25,9 +24,8 @@ import trimesh
 from build123d import Compound, Location, Mesher, Unit, export_step, export_stl
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
 
-from lib import (  # noqa: E402
+from cadski import (
     Footprint,
     apply_boss_column,
     apply_gasket_groove,

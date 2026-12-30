@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 import trimesh
 
-from lib.contracts import Contracts, load_contracts
+from ..contracts import Contracts, load_contracts
 
 
 @dataclass
@@ -142,33 +142,33 @@ def _cluster_flat_faces(mesh: trimesh.Trimesh, flat_indices: np.ndarray,
 
 def _check_thin_walls(mesh: trimesh.Trimesh, min_wall: float,
                       sample_count: int = 80) -> tuple[int, int, float | None]:
-    """Quick inward-ray thickness probe across side/top faces (graceful if no rtree)."""
-    try:
-        # Filter vertical-ish side faces above Z=0.5 mm (walls)
-        n = mesh.face_normals
-        c = mesh.triangles_center
-        wall_idx = np.where((np.abs(n[:, 2]) < 0.35) & (c[:, 2] > 0.5) & (mesh.area_faces > 0.5))[0]
-        if len(wall_idx) == 0:
-            return 0, 0, None
-        rng = np.random.default_rng(42)
-        pick = rng.choice(wall_idx, size=min(sample_count, len(wall_idx)), replace=False)
-        origins = c[pick] - n[pick] * 0.02
-        dirs = -n[pick]
-        intersector = trimesh.ray.ray_triangle.RayMeshIntersector(mesh)
-        locs, ray_idx, _ = intersector.intersects_location(
-            origins, dirs, multiple_hits=False
-        )
-        if len(locs) == 0:
-            return 0, 0, None
-        dists = np.linalg.norm(locs - origins[ray_idx], axis=1) + 0.02
-        # Ignore grazing self-hits (< 0.25 mm)
-        valid = dists[dists > 0.25]
-        if len(valid) == 0:
-            return 0, 0, None
-        viol = int((valid < min_wall - 0.05).sum())
-        return int(len(valid)), viol, float(valid.min())
-    except Exception:
+    """Quick inward-ray thickness probe across near-vertical faces.
+
+    Needs rtree. Errors propagate: a check that cannot run must not look like a pass.
+    """
+    # Filter vertical-ish side faces above Z=0.5 mm (walls)
+    n = mesh.face_normals
+    c = mesh.triangles_center
+    wall_idx = np.where((np.abs(n[:, 2]) < 0.35) & (c[:, 2] > 0.5) & (mesh.area_faces > 0.5))[0]
+    if len(wall_idx) == 0:
         return 0, 0, None
+    rng = np.random.default_rng(42)
+    pick = rng.choice(wall_idx, size=min(sample_count, len(wall_idx)), replace=False)
+    origins = c[pick] - n[pick] * 0.02
+    dirs = -n[pick]
+    intersector = trimesh.ray.ray_triangle.RayMeshIntersector(mesh)
+    locs, ray_idx, _ = intersector.intersects_location(
+        origins, dirs, multiple_hits=False
+    )
+    if len(locs) == 0:
+        return 0, 0, None
+    dists = np.linalg.norm(locs - origins[ray_idx], axis=1) + 0.02
+    # Ignore grazing self-hits (< 0.25 mm)
+    valid = dists[dists > 0.25]
+    if len(valid) == 0:
+        return 0, 0, None
+    viol = int((valid < min_wall - 0.05).sum())
+    return int(len(valid)), viol, float(valid.min())
 
 
 def lint_mesh(mesh: trimesh.Trimesh, *,
